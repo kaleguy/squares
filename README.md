@@ -90,10 +90,14 @@ For detailed explanation on how things work, checkout the [guide](http://vuejs-t
 
 ## Deploying
 
-The app is served by Netlify at [trilog.app/squares](https://www.trilog.app/squares),
-rebuilt on every push to the production branch. `netlify.toml` holds the whole
-of it: the build runs `build/build.js` and the site is whatever lands in
-`dist`.
+The app is served by Netlify at
+[msquares.netlify.app](https://msquares.netlify.app/), rebuilt on every push to
+the production branch. `netlify.toml` holds the whole of it: the build runs
+`build/build.js` and the site is whatever lands in `dist`.
+
+[trilog.app/squares](https://www.trilog.app/squares) is a different thing - the
+page that describes the app, in the `trilog-netlify` repository. It is not this
+app and does not serve it.
 
 It used to be published from GitHub Pages as well, out of a `docs/` folder that
 `npm run build` kept in step by copying `dist` over it on every build. A second
@@ -101,7 +105,7 @@ built copy of the app in the repository was one too many, and Netlify had been
 serving the real thing for a while, so the copy is gone.
 
 `docs/` still exists, holding one file: a page that redirects to
-trilog.app/squares, carrying the hash route over so an old bookmark of a
+msquares.netlify.app, carrying the hash route over so an old bookmark of a
 particular table still lands on that table. GitHub Pages stays switched on to
 serve it, and <https://kaleguy.github.io/squares/> forwards rather than
 breaking. Nothing regenerates that folder now: the `deploy` script that did
