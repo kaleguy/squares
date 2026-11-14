@@ -112,11 +112,14 @@ breaking. Nothing regenerates that folder now: the `deploy` script that did
 went out with the copy, so do not point a build at it.
 
 The help page's screenshots are in `static/help`, shot from this app in the
-default theme and cropped to the content. They are taken with the page zoomed
-to 200%, so that each one carries twice the detail of the 324px column it is
-shown in: a screenshot taken at 1:1 is soft on any retina screen. At that zoom
-a screen is taller than the window, so each is captured in two or three passes
-and joined, the join taken from the screen's own bounding box rather than
-guessed.
+default theme and cropped to the content, at twice the size they are shown at:
+a screenshot taken at 1:1 is soft on any retina screen. `tools/help-shots.mjs`
+takes them - a headless window sized to each screen, so no screen is taller
+than its window and none has to be captured in passes and joined. Its header
+says how to run it.
+
+They are PNG. The first set was JPEG, which puts ringing around every edge of
+flat colour under hard-edged type, and that is what made them look soft. PNG
+through `pngquant` came out a quarter of the size as well.
 
 [Icons by Real Favicon Generator](https://realfavicongenerator.net)

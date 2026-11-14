@@ -14,14 +14,14 @@
       <section>
         <h2>The menu</h2>
         <p>The four signs are the four tables. Behind each sign, nine squares count what has been won in that table: the eight levels and the whole table, laid out the way the level menu under it is. Your own name opens the name screen, for handing the computer to somebody else. The chart opens your scores, and the gear sets the colours and keeps the names.</p>
-        <shot file="static/help/menu.jpg" caption="The menu."></shot>
+        <shot file="static/help/menu.png" caption="The menu."></shot>
       </section>
 
       <section>
         <h2>Levels</h2>
         <p>A sign opens nine tiles. Eight of them are levels, 2 to 9, and each is the whole of that number&rsquo;s facts. One is left out, since adding, taking away, multiplying or dividing by one is already in the number itself. The ninth, marked all, is the whole table in one sitting. A tile turns green once it has been won.</p>
         <p>The clock in the corner is how long this table has had altogether: rounds, fact tables, and the time spent looking at the menu. It is kept under the name that is playing, so two people sharing a browser keep separate clocks.</p>
-        <shot file="static/help/levels.jpg" caption="A table&rsquo;s nine tiles."></shot>
+        <shot file="static/help/levels.png" caption="A table&rsquo;s nine tiles."></shot>
       </section>
 
       <section>
@@ -29,33 +29,33 @@
         <p>Twenty-seven answers, no mistakes, in seventy seconds. Each right answer fills a square along the top, and the bar under the squares is the clock running down.</p>
         <p>A wrong answer turns the problem red and ends the run: answer it correctly to carry on, and the squares and the clock start again from the top. That fact comes round more often afterwards, until it sticks.</p>
         <p>The boxes beside the problem are the clock and your last two scores at this level. Touch them and the app says what a score is: whatever is left of the clock when the round is finished, so a faster round is worth more. The arrow goes back, the switch turns the clock off, and the i opens the facts.</p>
-        <shot file="static/help/drill.jpg" caption="Answering a problem."></shot>
+        <shot file="static/help/drill.png" caption="Answering a problem."></shot>
       </section>
 
       <section>
         <h2>Practice</h2>
-        <p>With the switch over, nothing is timed and nothing is scored, and the screen says so at the top. The level&rsquo;s own facts are listed above the problem, and the dots mark the ones you have been missing lately.</p>
-        <shot file="static/help/practice.jpg" caption="The same level, untimed."></shot>
+        <p>With the switch over, nothing is timed and nothing is scored, and the screen says so at the top. The level&rsquo;s own facts are listed above the problem, answers and all, so a fact that has not stuck yet can be read rather than guessed at. A wrong answer marks its column instead of ending anything.</p>
+        <shot file="static/help/practice.png" caption="The same level, untimed."></shot>
       </section>
 
       <section>
         <h2>The whole table</h2>
         <p>The all tile deals every fact in the table once, against a clock of three minutes and twenty. Each right answer fills that fact&rsquo;s own square on the board. A wrong one turns its square red and holds the run there until it is answered, and then the board starts over empty.</p>
         <p>Filling the board scores the way a level does, counting down from the clock it was given, and its best is kept apart from the levels&rsquo;: a whole table at once is not the same feat as a level. The switch beside the board drills what has been missed lately instead, each fact both ways round.</p>
-        <shot file="static/help/grid.jpg" caption="The whole table."></shot>
+        <shot file="static/help/grid.png" caption="The whole table."></shot>
       </section>
 
       <section>
         <h2>Facts</h2>
         <p>The table holds the whole set for that level. Amber is one number, the colour you picked is the level, and green is the answer. A red ring on the level&rsquo;s own row means you missed that fact recently, so it comes round more often until it sticks.</p>
         <p>The same facts are laid out again underneath. Plus and minus draw each one as a bar of counters over a row of numbers: read a bar down to that row for the total. Times and divide draw nine rows of the level&rsquo;s own width, numbered straight through, so each row ends on its multiple. Tap anywhere to go back.</p>
-        <shot file="static/help/facts.jpg" caption="The fact table."></shot>
+        <shot file="static/help/facts.png" caption="The fact table."></shot>
       </section>
 
       <section>
         <h2>Scores</h2>
         <p>The chart on the menu keeps the record: levels won out of thirty-six, points earned, and days played, over a chart with two tabs. Levels counts each one on the day it was first won, so it says how much is getting done. Points is the running total of every round that passed, and only goes up.</p>
-        <shot file="static/help/scores.jpg" caption="The record over the days."></shot>
+        <shot file="static/help/scores.png" caption="The record over the days."></shot>
       </section>
 
       <section>
