@@ -6,12 +6,11 @@
   "private": true,
   "scripts": {
     "dev": "node build/dev-server.js",
-    "build": "node --openssl-legacy-provider build/build.js && npm run deploy",
+    "build": "node --openssl-legacy-provider build/build.js",
     "unit": "cross-env BABEL_ENV=test karma start test/unit/karma.conf.js --single-run",
     "e2e": "node test/e2e/runner.js",
     "test": "npm run unit && npm run e2e",
-    "lint": "eslint --ext .js,.vue src test/unit/specs test/e2e/specs",
-    "deploy": "rm -Rf docs && cp -Rf dist docs"
+    "lint": "eslint --ext .js,.vue src test/unit/specs test/e2e/specs"
   },
   "dependencies": {
     "chart.js": "^2.7.0",

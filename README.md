@@ -88,6 +88,25 @@ npm test
 
 For detailed explanation on how things work, checkout the [guide](http://vuejs-templates.github.io/webpack/) and [docs for vue-loader](http://vuejs.github.io/vue-loader).
 
+## Deploying
+
+The app is served by Netlify at [trilog.app/squares](https://www.trilog.app/squares),
+rebuilt on every push to the production branch. `netlify.toml` holds the whole
+of it: the build runs `build/build.js` and the site is whatever lands in
+`dist`.
+
+It used to be published from GitHub Pages as well, out of a `docs/` folder that
+`npm run build` kept in step by copying `dist` over it on every build. A second
+built copy of the app in the repository was one too many, and Netlify had been
+serving the real thing for a while, so the copy is gone.
+
+`docs/` still exists, holding one file: a page that redirects to
+trilog.app/squares, carrying the hash route over so an old bookmark of a
+particular table still lands on that table. GitHub Pages stays switched on to
+serve it, and <https://kaleguy.github.io/squares/> forwards rather than
+breaking. Nothing regenerates that folder now: the `deploy` script that did
+went out with the copy, so do not point a build at it.
+
 The help page's screenshots are in `static/help`, shot from this app in the
 default theme and cropped to the content. They are taken with the page zoomed
 to 200%, so that each one carries twice the detail of the 324px column it is
