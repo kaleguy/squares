@@ -2,15 +2,11 @@
   <div class="page">
     <div class="level-screen">
       <div class="level-head">
-        <button type="button" class="level-back" @click="menu" aria-label="Back">
-          <leftarrow width="40" tight></leftarrow>
-        </button>
         <!-- The operator says which table this is better than a name does,
              so it takes the middle of the row. The empty box on the right
              keeps the room the points ball used to take, so the glyph stays
              over the middle of the levels. -->
         <div class="v-operator"><span>{{glyph}}</span></div>
-        <div class="level-spacer"></div>
       </div>
 
       <!-- Nine tiles, three to a row: the eight levels, and the whole table
@@ -22,12 +18,33 @@
         <button type="button" v-for="level in levels" :key="level"
                 class="level-tile" :class="{ passed: passed(level) }"
                 @click="goto(level)"
-                :aria-label="name + ' ' + level.charAt(0)">{{level.charAt(0)}}</button>
-        <button type="button" class="level-tile" :class="{ passed: tableFilled }"
-                @click="table" aria-label="The whole table">all</button>
+                :aria-label="name + ' ' + level.charAt(0) + said(passes(level))"
+          ><span class="level-digit">{{level.charAt(0)}}</span
+          ><crown v-if="passes(level)" class="level-crown"
+                  :count="passes(level)"
+                  :hole="passed(level) ? 'var(--answer)' : 'var(--tile)'"></crown
+        ></button>
+        <button type="button" class="level-tile" :class="{ passed: tableCount > 0 }"
+                @click="table"
+                :aria-label="'The whole table' + said(tableCount)"
+          ><span class="level-digit">all</span
+          ><crown v-if="tableCount" class="level-crown" :count="tableCount"
+                  :hole="tableCount ? 'var(--answer)' : 'var(--tile)'"></crown
+        ></button>
       </div>
 
-      <div class="level-foot"></div>
+      <!-- The way out, at the foot with the rest of the chrome rather than
+           in the head beside the operator, where it read as part of the
+           heading. A level menu is as far in as the app goes without being
+           inside a round, so the way out of it is the way home. -->
+      <div class="level-foot">
+        <button type="button" class="level-home" @click="menu" aria-label="Menu">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"
+               aria-hidden="true" focusable="false">
+            <path d="M12 3 2.5 11.2h2.6V21h5.1v-5.6h3.6V21h5.1v-9.8h2.6L12 3z"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <!-- Outside the centred column: the page centres what is on it, and a
@@ -40,15 +57,18 @@
 
 <script>
 import LeftArrow from './LeftArrow'
+import Crown from './Crown'
 import { titleCase } from '../lib/name'
 import { gridRecords } from '../lib/grid'
+import { WHOLE_TABLE } from '../lib/practice'
 import { MENU_LEVELS, OPERATORS, glyphFor } from '../lib/levels'
 import { readout, seconds } from '../lib/study'
 
 const vm = {
   name: 'submenu',
   components: {
-    leftarrow: LeftArrow
+    leftarrow: LeftArrow,
+    crown: Crown
   },
   data () {
     // Read back once a second, since the clock it comes from runs whether
@@ -60,13 +80,24 @@ const vm = {
       this.$router.replace('/main/')
     },
     goto (level) {
-      this.$router.replace('/card/' + this.operator + '/' + level)
+      this.$router.replace('/choice/' + this.operator + '/' + level)
     },
     table () {
-      this.$router.replace('/gridcard/' + this.operator)
+      this.$router.replace('/choice/' + this.operator + '/' + WHOLE_TABLE)
     },
     passed (level) {
       return !!this.$store.state.passedLevels[this.operator + level]
+    },
+    // The crown's number: how many times this level has been passed, all
+    // time. Nothing is drawn until it has been passed once - a crown saying
+    // nought is a crown saying nothing.
+    passes (level) {
+      return this.$store.state.passCounts[this.operator + level] || 0
+    },
+    // What the crown says, for a reader who cannot see it.
+    said (count) {
+      if (!count) { return '' }
+      return count === 1 ? ', passed once' : ', passed ' + count + ' times'
     }
   },
   computed: {
@@ -85,10 +116,12 @@ const vm = {
     },
     // The whole table is never passed, only filled, so its tile goes green
     // on the first finished board - the same thing the ninth square on the
-    // operator menu says.
-    tableFilled () {
+    // operator menu says. Its crown counts the boards finished; a board is
+    // only ever added to the record, never taken away, so the count of
+    // them is already a tally.
+    tableCount () {
       const board = gridRecords(this.$store.state.username)[this.operator]
-      return !!board && Object.keys(board).length > 0
+      return board ? Object.keys(board).length : 0
     },
     username () {
       return titleCase(this.$store.state.username)
@@ -133,8 +166,34 @@ export default vm
   // what the page centres is the grid of levels, not the head and the grid.
   height: 94px
   box-sizing: border-box
+// What the operator hangs above its own head block. The sign is drawn at
+// 140 in a box of 74 and is not clipped, so the ink on the screen starts
+// higher than the block does. The page centres the blocks, but what reads
+// as the margin at the top of the page is the ink, so the foot gives the
+// same back and the two margins come out level.
 .level-foot
-  height: 94px
+  display: flex
+  justify-content: center
+  align-items: flex-start
+  height: 76px
+  padding-top: 22px
+.level-home
+  display: flex
+  align-items: center
+  justify-content: center
+  box-sizing: border-box
+  width: 52px
+  height: 52px
+  padding: 0
+  border: 2px solid var(--line)
+  border-radius: 26px
+  box-shadow: 0 3px 0 var(--lip)
+  background: var(--answer)
+  color: #fff
+  cursor: pointer
+  &:active
+    transform: translateY(2px)
+    box-shadow: 0 1px 0 var(--lip)
 .level-clock
   position: fixed
   left: 24px
@@ -143,24 +202,6 @@ export default vm
   font-weight: 400
   font-variant-numeric: tabular-nums
   color: var(--muted)
-.level-back, .level-spacer
-  display: flex
-  align-items: center
-  justify-content: center
-  box-sizing: border-box
-  width: 74px
-  height: 74px
-  padding: 0
-  border: none
-  background: transparent
-  box-shadow: none
-  color: var(--ink)
-  cursor: pointer
-  DIV
-    display: flex
-    line-height: 0
-.level-spacer
-  cursor: default
 .v-operator
   flex: 1
   display: flex
@@ -188,6 +229,7 @@ export default vm
   gap: 12px
   justify-content: center
 .level-tile
+  position: relative
   box-sizing: border-box
   width: 106px
   height: 106px
@@ -210,6 +252,16 @@ export default vm
   &.passed
     background: var(--answer)
     color: #fff
+  // The crown sits in the corner the digit leaves empty, and overlaps it:
+  // it takes the tile's own colour, and carries a gap in the tile's fill
+  // around itself so the two do not run together. Room is left for that
+  // gap, which reaches outside the crown - any less and the tile's rounded
+  // corner clips the mark.
+  .level-crown
+    position: absolute
+    right: 2px
+    bottom: 1px
+    pointer-events: none
   &:active
     transform: translateY(2px)
     box-shadow: 0 1px 0 var(--lip)

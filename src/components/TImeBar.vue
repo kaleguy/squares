@@ -32,6 +32,13 @@ const vm = {
       }
     },
     tick () {
+      // The card about a missed fact holds the clock where it stands: a
+      // clock running behind a card nobody can answer through is a clock
+      // taking time for nothing.
+      if (this.$store.state.missed) {
+        this.started = Date.now() - this.$store.state.ticks * 1000
+        return
+      }
       const elapsed = Math.floor((Date.now() - this.started) / 1000)
       if (elapsed === this.$store.state.ticks) { return }
       // A mistake winds the clock back, and the round with it.
@@ -57,7 +64,6 @@ const vm = {
   mounted () {
     this.$store.commit('RESETALL')
     this.stop()
-    if (this.$store.state.mode === 'p') { return }
     this.started = Date.now()
     this.width = 0
     window.mytimer = window.setInterval(this.tick, 100)

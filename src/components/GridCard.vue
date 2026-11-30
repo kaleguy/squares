@@ -6,28 +6,28 @@
            the room beside it was empty. -->
       <div class="grid-top">
         <!-- Centred on the board rather than hung from its top edge. -->
+        <!-- The way out, and nothing else. It stood over a switch that
+             turned the board into a review of what had been missed, and a
+             switch with no word on it is a switch nobody can be expected to
+             read: the card about a missed fact offers that review by name,
+             at the moment there is something to review.
+
+             In a review it is the way back to the round rather than the way
+             off the screen: a review is a side trip from a board that is
+             still there to be finished. -->
         <div class="grid-tools" :style="{ height: boardSize + 'px' }">
-          <button type="button" class="tool-back" @click="leave" aria-label="Back">
+          <button type="button" class="tool-back" @click="leave"
+                  :aria-label="practising ? 'Back to the round' : 'Back'">
             <leftarrow width="46" tight></leftarrow>
           </button>
-          <div class="grid-toggle">
-            <div class="grid-toggle-rot">
-              <toggle-button :value="mode === 't'"
-                             :width="80"
-                             :color="{checked: 'var(--answer)', unchecked: 'var(--operand)'}"
-                             @change="switchMode"
-                             :height="40" :sync="true"/>
-            </div>
-          </div>
-          <button type="button" class="question-button" @click="openFacts"
-                  aria-label="Facts">i</button>
         </div>
 
         <div class="grid-middle" :style="{ width: boardSize + 'px' }">
           <div class="grid-nothing" v-if="practising && !practice.length"
                :style="{ height: boardSize + 'px' }">
-            This is practice mode, which is for practicing missed items.
-            You don't have any missed items yet.
+            Review Missed goes over what you have got wrong at this table,
+            each fact both ways round. Nothing has been missed yet this time
+            round.
           </div>
           <div class="grid-board" v-else :style="{ '--gcell': cell + 'px' }">
             <div class="grid-row">
@@ -72,9 +72,11 @@
     </div>
 
     <scoretip v-if="tip" :seconds="200" @close="tip = false"></scoretip>
+    <misscard v-if="missCard" :fact="missCard" practise-label="Review Missed"
+              @practice="reviewMissed" @again="startOver"></misscard>
 
     <passcard v-if="passed"
-              title="Full board"
+              title="Full Board"
               :score="score"
               :detail="passDetail"
               :is-best="isBest"
@@ -96,10 +98,11 @@ import Keypad from './Keypad'
 import PassCard from './PassCard'
 import LeftArrow from './LeftArrow'
 import ScoreTip from './ScoreTip'
+import MissCard from './MissCard'
 import { titleCase } from '../lib/name'
 import {
   GRID_SECONDS, GRID_SIDE, shuffledFacts, firstOf, answerOf, factKey,
-  factCounts, gridRecords, saveGridRecords, gridBest, practiceFacts, recordMiss
+  factCounts, gridRecords, saveGridRecords, gridBest, reviewFacts
 } from '../lib/grid'
 
 const moment = require('moment')
@@ -113,7 +116,8 @@ const vm = {
     keypad: Keypad,
     passcard: PassCard,
     leftarrow: LeftArrow,
-    scoretip: ScoreTip
+    scoretip: ScoreTip,
+    misscard: MissCard
   },
   data () {
     return {
@@ -123,6 +127,8 @@ const vm = {
       dealt: 0,
       filled: {},
       missed: null,
+      // The card about the fact just missed, while it is up.
+      missCard: null,
       elapsed: 0,
       buffer: '',
       passed: false,
@@ -165,26 +171,6 @@ const vm = {
       const me = this
       this.timer = window.setInterval(function () { me.tick() }, 1000)
     },
-    // Practice drills what was most recently missed; test times the table.
-    // Changing mode starts whichever one is asked for from the beginning.
-    switchMode: function (e) {
-      const on = e && e.value !== undefined ? e.value : e
-      const next = on ? 't' : 'p'
-      if (next === this.mode) { return }
-      this.mode = next
-      this.buffer = ''
-      this.clearOnNextPress = false
-      this.missed = null
-      if (next === 'p') {
-        this.clearTimers()
-        this.practice = practiceFacts(this.username, this.op)
-        this.practiceIndex = 0
-        this.right = {}
-        this.wrong = {}
-      } else {
-        this.reset()
-      }
-    },
     clearTimers: function () {
       if (this.timer) { window.clearInterval(this.timer); this.timer = null }
     },
@@ -198,14 +184,45 @@ const vm = {
     restart: function () {
       this.reset()
     },
+    // Another go at the table, from an empty board, starting on the fact
+    // that halted the last one: being told an answer and then asked
+    // something else is a poor way to be taught it.
+    startOver: function () {
+      const again = this.missCard
+      this.missCard = null
+      this.reset()
+      if (!again) { return }
+      const at = this.facts.findIndex(f => f.a === again.dealt && f.b === again.bottom)
+      if (at > 0) { this.facts.unshift(this.facts.splice(at, 1)[0]) }
+    },
+    // The other way on from that card: drill what this sitting has missed.
+    reviewMissed: function () {
+      this.missCard = null
+      this.setMode('p')
+    },
+    setMode: function (next) {
+      if (next === this.mode) { return }
+      this.mode = next
+      this.buffer = ''
+      this.clearOnNextPress = false
+      this.missed = null
+      this.missCard = null
+      if (next === 'p') {
+        this.clearTimers()
+        this.practice = reviewFacts(this.op, this.$store.state.boardMisses)
+        this.practiceIndex = 0
+        this.right = {}
+        this.wrong = {}
+      } else {
+        this.reset()
+      }
+    },
     done: function () {
       this.$router.replace('/menu/' + this.op)
     },
     leave: function () {
+      if (this.practising) { this.setMode('t'); return }
       this.$router.replace('/menu/' + this.op)
-    },
-    openFacts: function () {
-      this.$router.replace('/gridfacts/' + this.op)
     },
     // Timing: filled green as the facts come good, and red on the one the run
     // went wrong at. Practice: amber for a fact waiting to be drilled, then
@@ -259,19 +276,26 @@ const vm = {
       }
 
       if (entered === total) {
-        // Getting the missed one right is what frees the run, and the run it
-        // frees starts from an empty board.
-        if (this.missed) { this.reset(); return }
         this.$set(this.filled, factKey(fact), true)
         this.dealt += 1
         this.buffer = ''
         if (Object.keys(this.filled).length === this.facts.length) { this.finish() }
       } else {
-        // The run halts here, on the fact it went wrong on, until that fact
-        // is answered. Nothing moves on by itself.
+        // The run halts here and says what the fact was, the way a level's
+        // round does. It used to redden the answer in place and wait for the
+        // right one, which told the learner that something was wrong and
+        // nothing about what was right.
         this.missed = fact
         this.clearOnNextPress = true
-        recordMiss(this.username, this.op, fact)
+        this.$store.commit('ADDBOARDMISS', { fact: fact })
+        this.missCard = {
+          op: this.op,
+          dealt: fact.a,
+          top: firstOf(this.op, fact),
+          bottom: fact.b,
+          typed: entered,
+          answer: total
+        }
         if (this.timer) { window.clearInterval(this.timer); this.timer = null }
       }
     },
@@ -302,6 +326,11 @@ const vm = {
   computed: {
     op () {
       return this.$route.params.operator || '+'
+    },
+    // Opened on the review of what this sitting has missed, rather than on
+    // a new board against the clock.
+    reviewing () {
+      return /\/review$/.test(this.$route.path)
     },
     practising () {
       return this.mode === 'p'
@@ -370,6 +399,20 @@ const vm = {
       this.$router.replace('/')
       return
     }
+    // A sitting is one visit to the board for a round: what was missed on
+    // the way in last time is not what is wanted now. A review is the same
+    // sitting seen again - it is opened to go over that very list - so it
+    // keeps it.
+    if (this.reviewing) {
+      this.facts = shuffledFacts(this.op)
+      this.mode = 'p'
+      this.practice = reviewFacts(this.op, this.$store.state.boardMisses)
+      this.practiceIndex = 0
+      this.right = {}
+      this.wrong = {}
+      return
+    }
+    this.$store.commit('CLEARBOARDMISSES')
     this.reset()
   },
   beforeDestroy () {

@@ -70,6 +70,8 @@
 // computer to somebody else.
 import * as analytics from '../lib/analytics'
 import { titleCase, levelsKey, users, deleteUser } from '../lib/name'
+import { loadPassCounts } from '../lib/passes'
+import { boxes } from '../lib/practice'
 
 // Five is as many as one device has ever needed, and a list that cannot grow
 // without end is a list nobody has to scroll.
@@ -99,7 +101,9 @@ const vm = {
     }
   },
   methods: {
-    getRecords (key) {
+    getRecords (key, name) {
+      this.$store.commit('SETPASSCOUNTS', { counts: loadPassCounts(name) })
+      this.$store.commit('SETBOXES', { boxes: boxes(name) })
       const records = JSON.parse(localStorage.getItem(key))
       if (!records) { return }
       Object.keys(records).forEach(k => {
@@ -202,7 +206,7 @@ const vm = {
       const previous = this.$store.state.username
       this.$store.commit('SETUSER', { username: titled })
       if (titled !== previous) { analytics.capture('name entered') }
-      this.getRecords(levelsKey(trimmed))
+      this.getRecords(levelsKey(trimmed), trimmed)
 
       const list = JSON.parse(localStorage.getItem('nameList')) || {}
       if (titled !== trimmed) { delete list[trimmed] }

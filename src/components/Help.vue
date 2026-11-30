@@ -12,36 +12,41 @@
       <p>Pass all of the sets and the facts are there for instant recall.</p>
 
       <section>
-        <h2>The menu</h2>
+        <h2>The Menu</h2>
         <p>The four signs are the four tables. Behind each sign, nine squares count what has been won in that table: the eight levels and the whole table, laid out the way the level menu under it is. Your own name opens the name screen, for handing the computer to somebody else. The chart opens your scores, and the gear sets the colours and keeps the names.</p>
         <shot file="static/help/menu.png" caption="The menu."></shot>
       </section>
 
       <section>
         <h2>Levels</h2>
-        <p>A sign opens nine tiles. Eight of them are levels, 2 to 9, and each is the whole of that number&rsquo;s facts. One is left out, since adding, taking away, multiplying or dividing by one is already in the number itself. The ninth, marked all, is the whole table in one sitting. A tile turns green once it has been won.</p>
+        <p>A sign opens nine tiles. Eight of them are levels, 2 to 9, and each is the whole of that number&rsquo;s facts. One is left out, since adding, taking away, multiplying or dividing by one is already in the number itself. The ninth, marked all, is the whole table in one sitting. A tile turns green once it has been won, and wears a crown counting the times it has been passed.</p>
+        <p>A level asks which way in: practice, which is flash cards you grade yourself, or test, which is the timed round below.</p>
         <p>The clock in the corner is how long this table has had altogether: rounds, fact tables, and the time spent looking at the menu. It is kept under the name that is playing, so two people sharing a browser keep separate clocks.</p>
         <shot file="static/help/levels.png" caption="A table&rsquo;s nine tiles."></shot>
       </section>
 
       <section>
-        <h2>A round</h2>
+        <h2>Practice</h2>
+        <p>Practice is flash cards you grade yourself. A level&rsquo;s nine facts sit in three trays &mdash; red, orange and green &mdash; and every fact starts in red, because that is what not knowing it looks like. Tapping a tray deals the cards in it.</p>
+        <p>Touch a card to turn it over, and mark it red, orange or green depending on how sure you are of it. That mark is the whole of it: the fact goes to that tray, and that is where it will be next time. Nothing is timed and nothing is scored here.</p>
+        <p>The button under the trays opens the table itself, every fact of it written out and answered. It used to be behind an i on the card, in the middle of a timed round, which is the one moment nobody wants to stop and read a table.</p>
+        <shot file="static/help/practice.png" caption="The three trays."></shot>
+        <shot file="static/help/cards.png" caption="A card, turned over."></shot>
+      </section>
+
+      <section>
+        <h2>A Round</h2>
         <p>Twenty-seven answers, no mistakes, in seventy seconds. Each right answer fills a square along the top, and the bar under the squares is the clock running down.</p>
-        <p>A wrong answer turns the problem red and ends the run: answer it correctly to carry on, and the squares and the clock start again from the top. That fact comes round more often afterwards, until it sticks.</p>
-        <p>The boxes beside the problem are the clock and your last two scores at this level. Touch them and the app says what a score is: whatever is left of the clock when the round is finished, so a faster round is worth more. The arrow goes back, the switch turns the clock off, and the i opens the facts.</p>
+        <p>A wrong answer stops the round and says what the fact is: the answer you gave, struck through, and under it the same sum with the right answer. From there, practise the level or start the round over &mdash; the squares and the clock go back to the top, and the round asks that same fact first. That fact comes round more often afterwards, until it sticks.</p>
+        <p>The boxes beside the problem are the clock and your last two scores at this level. Touch them and the app says what a score is: whatever is left of the clock when the round is finished, so a faster round is worth more. The arrow goes back.</p>
         <shot file="static/help/drill.png" caption="Answering a problem."></shot>
       </section>
 
       <section>
-        <h2>Practice</h2>
-        <p>With the switch over, nothing is timed and nothing is scored, and the screen says so at the top. The level&rsquo;s own facts are listed above the problem, answers and all, so a fact that has not stuck yet can be read rather than guessed at. A wrong answer marks its column instead of ending anything.</p>
-        <shot file="static/help/practice.png" caption="The same level, untimed."></shot>
-      </section>
-
-      <section>
-        <h2>The whole table</h2>
-        <p>The all tile deals every fact in the table once, against a clock of three minutes and twenty. Each right answer fills that fact&rsquo;s own square on the board. A wrong one turns its square red and holds the run there until it is answered, and then the board starts over empty.</p>
-        <p>Filling the board scores the way a level does, counting down from the clock it was given, and its best is kept apart from the levels&rsquo;: a whole table at once is not the same feat as a level. The switch beside the board drills what has been missed lately instead, each fact both ways round.</p>
+        <h2>The Whole Table</h2>
+        <p>The all tile deals every fact in the table once, against a clock of three minutes and twenty. Each right answer fills that fact&rsquo;s own square on the board. A wrong one reds its square and stops the round, and says what the fact was, the same way a level does.</p>
+        <p>From there, start the board over or review what you have missed. Review Missed drills the facts this sitting has got wrong, each one both ways round &mdash; 4 &times; 6 missed is 6 &times; 4 to go over as well. Nothing is timed there, and the arrow goes back to the board. The practice screen has a Review Missed button beside Go to Test, so the list can be gone over without waiting to miss something again. Coming back in from the menu starts the list again: what is wanted here is what went wrong just now, and what is wanted over weeks is the practice trays.</p>
+        <p>Filling the board scores the way a level does, counting down from the clock it was given, and its best is kept apart from the levels&rsquo;: a whole table at once is not the same feat as a level.</p>
         <shot file="static/help/grid.png" caption="The whole table."></shot>
       </section>
 
@@ -59,7 +64,7 @@
       </section>
 
       <section>
-        <h2>What is kept, and where</h2>
+        <h2>What Is Kept, and Where</h2>
         <p>Every name and every score stays in this browser, on this device. Nothing is sent anywhere and there is no account to make: a name is the whole of signing in, and the app opens on whoever played last.</p>
         <p>Five names is as many as it keeps. To make room for another, swipe a name to the left on the name screen and delete it &mdash; which deletes that name&rsquo;s scores with it.</p>
       </section>
@@ -71,7 +76,8 @@
       </div>
 
       <div class="help-credit">
-        <div>&copy; Joseph Orr</div>
+        <div>{{release}}</div>
+        <div>&copy; 2026 Joseph Orr</div>
         <a href="https://www.trilog.app" target="_blank" rel="noopener">www.trilog.app</a>
       </div>
     </div>
@@ -108,6 +114,17 @@ export default {
   components: {
     leftarrow: LeftArrow,
     shot: Shot
+  },
+  computed: {
+    // Which copy this is: the version from package.json and the day the
+    // build was made, both stamped in by webpack. The web app has no build
+    // number the way the iOS one does, and the date says as much about
+    // which copy somebody is looking at.
+    release () {
+      const version = process.env.VERSION || ''
+      const built = process.env.BUILT || ''
+      return 'Version ' + version + (built ? ' (' + built + ')' : '')
+    }
   },
   methods: {
     back () {

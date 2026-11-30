@@ -36,7 +36,7 @@
 
       <div class="chart-card">
         <div class="chart-empty" v-if="!series.length">
-          <div class="chart-empty-title">Nothing here yet</div>
+          <div class="chart-empty-title">Nothing Here Yet</div>
           <div class="chart-empty-body">Pass a level and it will show up here.</div>
         </div>
         <svg v-else class="chart" viewBox="0 0 320 180" preserveAspectRatio="none">

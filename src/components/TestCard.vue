@@ -2,35 +2,22 @@
   <div class="page">
     <div class="card-screen">
       <div class="square-holder">
-        <answergrid v-if="mode==='p'"></answergrid>
-        <div class="clock-holder" v-if="mode==='t'">
+        <div class="clock-holder">
           <dots></dots>
           <timebar></timebar>
         </div>
       </div>
 
       <div class="problem-row">
-        <!-- The way out, the clock's switch and the facts: everything about
-             the round rather than about the answer being typed. The way out
-             came off the keypad's bottom left corner. -->
+        <!-- The way out, and nothing else now. This column carried the
+             clock's switch and the fact list beside it; practice is chosen
+             before the card opens rather than switched into halfway
+             through a round, so the switch has gone, and the fact list is
+             going where practice is being rebuilt. -->
         <div class="problem-tools">
           <button type="button" class="tool-back" @click="back" aria-label="Back">
             <leftarrow width="46" tight></leftarrow>
           </button>
-          <div id="toggleh">
-            <div class="toggle-rot">
-              <toggle-button :value="mode === 't'"
-                             :width="80"
-                             :color="{checked: 'var(--answer)', unchecked: 'var(--operand)'}"
-                             @change="switchMode"
-                             :height="40" :sync="true"/>
-            </div>
-          </div>
-          <!-- An outline, not a tile: the switch above it is a control you
-               reach for mid-round and the arrow above that is the way out,
-               while this is a thing to go and read. -->
-          <button type="button" class="question-button" @click="facts"
-                  aria-label="Facts">i</button>
         </div>
 
         <div class="math" v-bind:class="errorStateClass">
@@ -46,18 +33,19 @@
     </div>
 
     <scoretip v-if="tip" @close="tip = false"></scoretip>
+    <misscard v-if="missed" :fact="missed"
+              @practice="practice" @again="startOver"></misscard>
   </div>
 </template>
 
 <script>
-import * as analytics from '../lib/analytics'
 import DotBar from './Dotbar'
 import NumPad from './NumPad'
 import TimeBar from './TImeBar'
-import AnswerGrid from './AnswerGrid'
 import TickCounter from './TickCounter'
 import LeftArrow from './LeftArrow'
 import ScoreTip from './ScoreTip'
+import MissCard from './MissCard'
 import { glyphFor } from '../lib/levels'
 
 const vm = {
@@ -66,10 +54,10 @@ const vm = {
     numpad: NumPad,
     dots: DotBar,
     timebar: TimeBar,
-    answergrid: AnswerGrid,
     tickcounter: TickCounter,
     leftarrow: LeftArrow,
-    scoretip: ScoreTip
+    scoretip: ScoreTip,
+    misscard: MissCard
   },
   data () {
     return {
@@ -77,29 +65,32 @@ const vm = {
     }
   },
   methods: {
-    switchMode: function (v) {
-      const mode = v.value ? 't' : 'p'
-      if (window.mytimer) {
-        this.$store.commit('RESETALL')
-        window.clearInterval(window.mytimer)
-        window.mytimer = null
-      }
-      this.$store.commit('SETMODE', { mode })
-      analytics.capture('mode set', { mode: mode, in: 'steps' })
-    },
-    facts: function () {
-      this.$router.replace('/facts/' + this.operator + '/' + this.level)
-    },
     back: function () {
       this.$router.replace('/menu/' + this.operator)
+    },
+    // Go and practise the level instead of carrying on with the round.
+    practice: function () {
+      this.$store.commit('SETMISSED', null)
+      this.$store.commit('CLEARERRORSTATE')
+      this.$router.replace('/practice/' + this.operator + '/' + this.level)
+    },
+    // Another go at the level, from the top, starting on the fact that
+    // ended the last one: being told the answer and then asked something
+    // else is a poor way to be taught it.
+    startOver: function () {
+      const again = this.missed && this.missed.dealt
+      this.$store.commit('SETMISSED', null)
+      this.$store.commit('CLEARERRORSTATE')
+      this.$store.commit('RESETALL')
+      if (again != null) { this.$store.commit('REASK', { card: again }) }
     }
   },
   computed: {
     errorStateClass () {
       return this.$store.state.errorState ? 'error' : ''
     },
-    mode () {
-      return this.$store.state.mode || 't'
+    missed () {
+      return this.$store.state.missed
     },
     op () {
       return this.$store.state.currentLevel.op
@@ -144,9 +135,13 @@ export default vm
 .card-screen
   width: 358px
   margin: 0 auto
+// Both side columns stand against the middle of the card rather than its
+// top. They used to be a stack of three marks each, which filled the
+// height; one mark and three boxes do not, and hung off the top edge with
+// the air underneath.
 .problem-row
   display: flex
-  align-items: flex-start
+  align-items: center
   justify-content: center
   gap: 20px
   padding-bottom: 4px
@@ -157,9 +152,7 @@ export default vm
   display: flex
   flex-direction: column
   align-items: center
-  gap: 10px
   width: 48px
-  padding-top: 2px
 .tool-back
   display: flex
   align-items: center
@@ -174,36 +167,6 @@ export default vm
   DIV
     display: flex
     line-height: 0
-#toggleh
-  position: relative
-  width: 40px
-  height: 80px
-  margin: 0
-.toggle-rot
-  position: absolute
-  width: 80px
-  height: 40px
-  left: 50%
-  top: 50%
-  transform: translate(-50%, -50%) rotate(90deg)
-.question-button
-  box-sizing: border-box
-  display: flex
-  align-items: center
-  justify-content: center
-  width: 44px
-  height: 44px
-  padding: 0
-  border: 3px solid var(--ink)
-  border-radius: 50%
-  background: transparent
-  color: var(--ink)
-  font-family: inherit
-  font-size: 22px
-  font-weight: 700
-  line-height: 1
-  cursor: pointer
-  user-select: none
 // The numbers are the size they were; what came off is the air around them,
 // and it went to the keys below. Three lines of 58 and the rule fit the sum
 // in the card with the same gap above the first digit as below the last.

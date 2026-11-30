@@ -33,7 +33,7 @@ const vm = {
       return this.isTimes ? a * b : a + b
     },
     back: function () {
-      this.$router.replace('/gridcard/' + this.op)
+      this.$router.replace('/practice/' + this.op + '/all')
     }
   },
   computed: {

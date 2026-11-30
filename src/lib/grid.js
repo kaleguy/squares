@@ -82,38 +82,18 @@ export function factKey (fact) {
 }
 
 // What Grid practice drills: the facts most recently missed, by operator.
-export function gridMissKey (name) {
-  return titleCase(name) + '_gridmiss'
-}
-
-export function gridMisses (name) {
-  return JSON.parse(localStorage.getItem(gridMissKey(name))) || {}
-}
-
-export function saveGridMisses (name, misses) {
-  localStorage.setItem(gridMissKey(name), JSON.stringify(misses))
-}
-
-// The ten most recent misses, newest first. A fact missed again moves back to
-// the front rather than being kept twice.
-export function recordMiss (name, op, fact) {
-  if (!name) { return }
-  const all = gridMisses(name)
-  const mine = (all[op] || []).filter(p => !(p[0] === fact.a && p[1] === fact.b))
-  mine.unshift([fact.a, fact.b])
-  all[op] = mine.slice(0, 10)
-  saveGridMisses(name, all)
-}
-
-// Each missed fact both ways round: 4 x 5 missed is 5 x 4 to practise too.
-// A fact the table leaves out is left out here.
-export function practiceFacts (name, op) {
-  const saved = gridMisses(name)[op] || []
+// Every fact the sitting has missed, each one both ways round: 4 x 5 missed
+// is 5 x 4 to go over too. A fact the table leaves out is left out here.
+//
+// The list used to be the ten most recent misses kept under `_gridmiss`, so
+// a board opened today drilled what went wrong last week. What is wanted at
+// the board is what went wrong just now; what is wanted over weeks is the
+// practice trays, which keep a grade for every fact.
+export function reviewFacts (op, misses) {
   const seen = {}
   const list = []
-  saved.forEach(pair => {
-    if (pair.length !== 2) { return }
-    ;[{ a: pair[0], b: pair[1] }, { a: pair[1], b: pair[0] }].forEach(fact => {
+  ;(misses || []).forEach(miss => {
+    ;[miss, { a: miss.b, b: miss.a }].forEach(fact => {
       const key = factKey(fact)
       if (!factCounts(op, fact) || seen[key]) { return }
       seen[key] = true
@@ -127,4 +107,16 @@ export function practiceFacts (name, op) {
     list[j] = swap
   }
   return list
+}
+
+// Every fact in the table, in reading order: what the board asks, and so
+// what practising the whole table goes over.
+export function everyFact (op) {
+  const facts = []
+  for (let a = 1; a <= GRID_SIDE; a++) {
+    for (let b = 1; b <= GRID_SIDE; b++) {
+      if (factCounts(op, { a: a, b: b })) { facts.push({ a: a, b: b }) }
+    }
+  }
+  return facts
 }

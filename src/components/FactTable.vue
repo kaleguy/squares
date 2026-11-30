@@ -48,7 +48,10 @@
       <factrowplus class="factrow" ruler></factrowplus>
     </div>
   </div>
-      <div class="fact-foot"></div>
+      <!-- The whole screen is the way out, which is worth saying: a screen
+           with nothing on it that looks like a button is a screen people
+           look for a button on. -->
+      <div class="fact-foot">Tap to go back</div>
     </div>
   </div>
  </template>
@@ -74,7 +77,7 @@ const vm = {
       this.flip = Boolean(!v.value)
     },
     goto: function () {
-      this.$router.replace('/card/' + this.operator + '/' + this.level)
+      this.$router.replace('/practice/' + this.operator + '/' + this.level)
     },
     submit: function () {
     },
@@ -198,8 +201,17 @@ export default vm
   // sat above centre by half of it. The same height left empty below them
   // evens it up.
   height: 88px
+// What is left of the block under the grids, after the line in it has
+// taken its share: the page centres the grids, and the line is drawn in
+// the paper they were centred in.
 .fact-foot
   height: 88px
+  padding-top: 20px
+  box-sizing: border-box
+  text-align: center
+  font-size: 16px
+  font-weight: 400
+  color: var(--muted)
 .ftitle
   display: inline-block
   font-family: inherit

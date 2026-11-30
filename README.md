@@ -28,7 +28,13 @@ so a record exported from a browser drops straight into the phone.
 - **A level menu** is nine tiles, three to a row: levels 2 to 9, each the
   whole of that number's facts, and `all`, which is the whole table in one
   sitting. One is left out, since adding, taking away, multiplying or dividing
-  by one is already in the number itself. In the corner, how long this table
+  by one is already in the number itself. A tile that has been won wears a
+  crown in its corner with the number of times it has been passed, kept under
+  `<Name>_passes` by `lib/passes.js`. That is a tally and not a best, and it
+  is kept apart from the scores for the reason it has to be: a miss used to
+  take the level back and delete its record, and a count read off those
+  records would have gone with them. A miss costs the run and nothing else
+  now. In the corner, how long this table
   has had altogether, under `<Name>_time`: a best time says how fast one round
   was and nothing about how much of the week went into it. `lib/study.js`
   keeps it, wound on from the router, where the app already knows which table
@@ -36,8 +42,12 @@ so a record exported from a browser drops straight into the phone.
   a hidden tab counts for nothing.
 - **A round** is twenty-seven answers, no mistakes, in seventy seconds. The
   squares along the top count the answers and the bar under them is the clock.
-  A wrong answer reddens the problem and starts the run over, and that fact
-  comes round more often afterwards. The boxes beside the problem are the
+  A wrong answer stops the round and puts up a card with the fact written
+  twice - once as it was answered, struck through, and once as it is, on the
+  same columns so the only thing that moves is the answer. The two ways on
+  are practising the level or starting the round over, which asks that same
+  fact first; either way the run goes back to nought, and that fact comes
+  round more often afterwards. The boxes beside the problem are the
   clock and the last two scores there; touching them says what a score is.
   The deck never deals the same card twice running: coming round more often
   means extra copies of that card, and a plain shuffle used to put two of them
@@ -47,11 +57,39 @@ so a record exported from a browser drops straight into the phone.
   show, so a restart on the clock and a wrap to a new order both come up on
   something else. The whole table is cheaper, holding every fact once: its
   `reset` only moves the opener to the back.
-- **Practice** turns the clock off, says so at the head of the screen, and
-  lists the level's facts above the problem.
+- **A level's two ways in** (`/choice/:operator/:level`): practice or test.
+  Tapping a level used to open the timed round, with a switch on the card for
+  dropping into practice part way through, which put the choice behind the
+  thing it chooses between.
+- **A level's two ways in** also serve the ninth tile: `all` opens the same
+  choice screen, where Test is the whole-table board and practice is the same
+  three trays over every fact in the table. The grades are the same grades - a
+  fact is named by the pair, so 6x3 is one fact whether it is met in level 3
+  or in the table - and the table practises exactly what the board tests.
+  `testPath` in `lib/practice.js` owns where Test goes, because two screens
+  offer it and they disagreed once.
+- **Practice** (`/practice/:operator/:level`) is modelled on the trays in the
+  kana app: a fact sits in one of three boxes, tapping a tray deals its cards
+  (`/cards/:operator/:level/:box`), and a card flips to its answer and takes a
+  grade of red, orange or green. The boxes are the whole of the scheduling -
+  no intervals and no due dates, only how well a fact is known and which box
+  is being studied - and a fact nobody has graded is red. Kept under
+  `<Name>_boxes` by `lib/practice.js`. The three colours are fixed in every
+  theme: a grade is a reading of how well a fact is known, and two of the six
+  themes lighten the app's own miss colour into coral.
 - **The whole table** (`/gridcard/:operator`) deals every fact once against a
   200 second clock, over a ten by ten board, and keeps its best apart from the
-  levels' under `<Name>_grid`.
+  levels' under `<Name>_grid`. A wrong answer reds its square and puts up the
+  card about the fact, as a level's round does; the two ways on are starting
+  over, which asks the missed fact first, and **Review Missed**
+  (`/gridcard/:operator/review`), which drills what this sitting has got
+  wrong, each fact both ways round. That list lives on the store, so it
+  outlives a trip out to the practice screen and back, and opening the board
+  for a round starts it again where opening it for a review does not. It used
+  to be the ten most recent misses kept under `<Name>_gridmiss`, so a board
+  opened today drilled what went wrong last week: what is wanted there is the
+  sitting's own, and what is wanted over weeks is the practice trays. Nothing
+  writes `_gridmiss` any more.
 - **Scores** (`/scores`) is the record over the days: levels won out of 36,
   points, days played, and a chart with two tabs. Only the 36 the menus can
   win are counted; a record can hold more, from before the thirds and level

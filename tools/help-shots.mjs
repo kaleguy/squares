@@ -54,6 +54,11 @@ const SEED = {
   [NAME + '_grid']: JSON.stringify({ '+': { '2026-11-06-21-19': 164 },
                                      X: { '2026-11-12-21-30': 121 } }),
   [NAME + '_time']: JSON.stringify({ '+': 4120, '-': 1890, X: 2655, '/': 410 }),
+  [NAME + '_passes']: JSON.stringify({ '+2': 4, '+3d': 2, '+4d': 1, '+5d': 3,
+                                      X2: 6, X3d: 3, X4d: 2, X5d: 4, X6d: 2 }),
+  [NAME + '_boxes']: JSON.stringify({ 'X6:2': 'green', 'X6:3': 'green',
+                                      'X6:5': 'orange', 'X6:9': 'orange',
+                                      'X6:7': 'red' }),
   // Facts owed practice: the ones that make the dots and the red rings show.
   [NAME + '_facts']: JSON.stringify({ 'X7:8': 2, 'X7:6': 2, 'X7:4': 1, 'X8:7': 2 }),
   [NAME + '_gridmiss']: JSON.stringify({ X: [[7, 8], [6, 7], [4, 7], [9, 7]] }),
@@ -68,9 +73,10 @@ const SHOTS = [
     // through the store rather than by answering twenty-seven problems: the
     // screen is the same either way and this one cannot mistype.
     pose: { count: 13, ticks: 16 }, bar: 0.23 },
-  { file: 'practice', url: '#/card/X/7d', pose: { mode: 'p' } },
   // The board keeps its own record of what has been answered, so it is posed
   // on the component rather than through the store.
+  { file: 'practice', url: '#/practice/X/6d' },
+  { file: 'cards', url: '#/cards/X/6d/orange', flip: true },
   { file: 'grid', url: '#/gridcard/X', board: { filled: 47, elapsed: 58 } },
   { file: 'facts', url: '#/facts/X/7d' },
   { file: 'scores', url: '#/scores' },
@@ -106,6 +112,11 @@ async function shoot(page, shot) {
       const state = document.querySelector('#app').__vue__.$store.state;
       Object.entries(pose).forEach(([k, v]) => { state[k] = v; });
     }, shot.pose);
+    await new Promise(r => setTimeout(r, 700));
+  }
+  // A card on its answer, which is the side worth photographing.
+  if (shot.flip) {
+    await page.click('.flip');
     await new Promise(r => setTimeout(r, 700));
   }
   if (shot.board) {

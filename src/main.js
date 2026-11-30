@@ -4,6 +4,8 @@ import { applyTheme, currentThemeId } from './lib/theme'
 import { start as startAnalytics, screenFor } from './lib/analytics'
 import { operatorOf, visit, watchVisibility } from './lib/study'
 import { lastUser, levelsKey, titleCase, users } from './lib/name'
+import { loadPassCounts } from './lib/passes'
+import { boxes } from './lib/practice'
 import Vue from 'vue'
 import Vuex from 'vuex'
 import VueEvents from 'vue-events'
@@ -32,6 +34,8 @@ if (resumed && users().indexOf(resumed) > -1) {
   Object.keys(records).forEach(function (key) {
     store.commit('SETPASS', { key: key })
   })
+  store.commit('SETPASSCOUNTS', { counts: loadPassCounts(resumed) })
+  store.commit('SETBOXES', { boxes: boxes(resumed) })
   if (window.location.hash === '' || window.location.hash === '#/') {
     router.replace('/main/')
   }

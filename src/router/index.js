@@ -5,6 +5,9 @@ import GridCard from '@/components/GridCard'
 import MainMenu from '@/components/MainMenu'
 import SubMenu from '@/components/SubMenu'
 import TestCard from '@/components/TestCard'
+import LevelChoice from '@/components/LevelChoice'
+import Practice from '@/components/Practice'
+import PracticeCards from '@/components/PracticeCards'
 import FactTable from '@/components/FactTable'
 import Scores from '@/components/Scores'
 import GridFacts from '@/components/GridFacts'
@@ -26,6 +29,13 @@ export default new Router({
       component: GridCard
     },
     {
+      // The board opened on the facts this sitting has missed rather than
+      // on a new timed round: a review keeps that list and a round starts
+      // it again, so the way in says which it is.
+      path: '/gridcard/:operator/review',
+      component: GridCard
+    },
+    {
       path: '/gridfacts/:operator',
       component: GridFacts
     },
@@ -40,6 +50,19 @@ export default new Router({
     {
       path: '/menu/:operator',
       component: SubMenu
+    },
+    {
+      // A level's two ways in: practice it, or take it against the clock.
+      path: '/choice/:operator/:level',
+      component: LevelChoice
+    },
+    {
+      path: '/practice/:operator/:level',
+      component: Practice
+    },
+    {
+      path: '/cards/:operator/:level/:box',
+      component: PracticeCards
     },
     {
       path: '/card/:operator/:level',

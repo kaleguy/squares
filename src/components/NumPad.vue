@@ -2,7 +2,7 @@
   <div>
     <keypad @digit="onDigit" @clear="clear"></keypad>
     <passcard v-if="passed"
-              title="Level passed"
+              title="Level Passed"
               :score="score"
               :detail="passDetail"
               :is-best="isBest"
@@ -17,6 +17,7 @@
   import Keypad from './Keypad'
   import PassCard from './PassCard'
   import { levelsKey } from '../lib/name'
+  import { countPass } from '../lib/passes'
   import { ROUND_TARGET, ROUND_SECONDS } from '../lib/round'
   import { noteFact } from '../lib/facts'
 
@@ -54,6 +55,10 @@
         this.$router.replace('/menu/' + this.op)
       },
       recordPass: function (levelKey) {
+        // The tally first, and apart from the record below: a miss throws
+        // the level's scores away, and must not throw this away with them.
+        this.$store.commit('SETPASSCOUNT',
+          { key: levelKey, count: countPass(this.username, levelKey) })
         const time = this.$store.state.ticks
         const recordKey = levelsKey(this.username)
         let record = JSON.parse(localStorage.getItem(recordKey))
@@ -74,14 +79,6 @@
         levelRecord[dateKey] = time
         localStorage.setItem(recordKey, JSON.stringify(record))
       },
-      recordFail: function (levelKey) {
-        if (!this.$store.state.passedLevels[levelKey]) return
-        const recordKey = levelsKey(this.username)
-        const record = JSON.parse(localStorage.getItem(recordKey)) || {}
-        delete record[levelKey]
-        localStorage.setItem(recordKey, JSON.stringify(record))
-        this.$store.commit('CLEARPASS', { key: levelKey })
-      },
       submit: function () {
       },
       warn: function (message, event) {
@@ -98,6 +95,14 @@
       },
       menu: function () {
         this.$router.replace('/menu/' + this.op)
+      },
+      // The first line of the sum as the card draws it. Minus and divide
+      // read their tables backwards - the card dealt is what the answer
+      // comes to, and the sum is built up from it.
+      shownNum1Of: function (card, n) {
+        if (this.op === '-') { return card + n }
+        if (this.op === 'd') { return card * n }
+        return card
       },
       checkTotal: function () {
         // The level's own number is one side of every fact; the card dealt
@@ -122,7 +127,6 @@
           this.$store.commit('INCCOUNT')
           this.$store.commit('RESET')
           const count = this.$store.state.count
-          if (this.mode === 'p') { return }
           if (+count === ROUND_TARGET) {
             const levelKey = this.op + level.index
             this.$store.commit('SETPASS', {key: levelKey})
@@ -141,15 +145,24 @@
           }
         } else {
           noteFact(this.username, this.op, level.index, card, false)
-          // The card holds the problem until the right number is entered: the
-          // wrong digits stay, red, and the next keypress clears them. The
-          // round starts again from the top, which is what the mistake costs,
-          // but it stays a timed round. Dropping into practice meant a
-          // mistyped digit cost a trip to the switch and back, and a mistyped
-          // digit is most of what goes wrong.
-          if (this.mode === 't') {
-            this.recordFail(this.op + this.$store.state.currentLevel.index)
-          }
+          // What the fact was, held while the card about it is up: the
+          // round starts over behind it, and by the time the card is read
+          // the deck has moved on.
+          this.$store.commit('SETMISSED', {
+            missed: {
+              op: this.op,
+              dealt: card,
+              top: this.shownNum1Of(card, n),
+              bottom: n,
+              typed: +buffer,
+              answer: +total
+            }
+          })
+          // The round starts again from the top, which is what the mistake
+          // costs. It used to cost the level as well - the green off the
+          // tile and the scores with it - which made going back to a level
+          // already won a thing to lose rather than a thing to do. What
+          // has been won stays won.
           this.$store.commit('SETERRORSTATE')
         }
       }
@@ -160,9 +173,6 @@
       }
     },
     computed: {
-      mode () {
-        return this.$store.state.mode || 't'
-      },
       op () {
         return this.$store.state.currentLevel.op
       },

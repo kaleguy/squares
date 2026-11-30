@@ -74,12 +74,30 @@ export default new Vuex.Store({
       index: 0
     },
     passedLevels: {},
+    // How many times each level has been passed, all time, keyed the same
+    // way as passedLevels. Unlike passedLevels it survives a miss: passing
+    // a level is a thing that happened, and missing it later does not
+    // unhappen it. The crowns on the level menu count these.
+    passCounts: {},
+    // Which practice box each fact is in, keyed as the fact weights are.
+    // Anything not in here has never been graded, which counts as red.
+    practiceBoxes: {},
+    // The fact just missed, held while the card about it is up. It is a
+    // snapshot rather than a look at the round, because the round starts
+    // over behind it: by the time the card is read the deck has moved on.
+    missed: null,
+    // What the whole-table board has got wrong this sitting, newest first.
+    // It is kept here rather than on the board's own screen so that it
+    // outlives a trip out to the practice screen and back: the screen that
+    // offers a review of these misses is not the screen that collected
+    // them. Opening the board for a round starts the list again; opening it
+    // for a review does not.
+    boardMisses: [],
     num1: 0,
     buffer: '',
     count: 0,
     time: 0,
     username: '',
-    mode: 't', // t for test or p for practice
     errorState: false,
     ticks: 0
   },
@@ -128,9 +146,6 @@ export default new Vuex.Store({
     SETTIME (state, o) {
       state.time = o.time
     },
-    SETMODE (state, o) {
-      state.mode = o.mode
-    },
     RESETALL (state, o) {
       state.ticks = 0
       state.errorState = false
@@ -150,7 +165,6 @@ export default new Vuex.Store({
       deal1 = getDealer(weightedDeck(state.username, dealOp, index), state.num1)
       state.num1 = deal1()
       state.buffer = ''
-      state.mode = 't'
       if (!o) { return }
       state.currentLevel.index = o.level
       state.currentLevel.op = o.operator
@@ -158,8 +172,39 @@ export default new Vuex.Store({
     SETPASS (state, o) {
       Vue.set(state.passedLevels, o.key, 1)
     },
-    CLEARPASS (state, o) {
-      Vue.delete(state.passedLevels, o.key)
+    // The whole tally, as it was read back for whoever is playing.
+    SETPASSCOUNTS (state, o) {
+      state.passCounts = o.counts || {}
+    },
+    // One level's tally, after a pass has been written to storage.
+    SETPASSCOUNT (state, o) {
+      Vue.set(state.passCounts, o.key, o.count)
+    },
+    // Every fact's box, as it was read back for whoever is playing.
+    SETBOXES (state, o) {
+      state.practiceBoxes = o.boxes || {}
+    },
+    SETMISSED (state, o) {
+      state.missed = o ? o.missed : null
+    },
+    CLEARBOARDMISSES (state) {
+      state.boardMisses = []
+    },
+    // A fact missed twice moves back to the front rather than being kept
+    // twice.
+    ADDBOARDMISS (state, o) {
+      state.boardMisses = [o.fact].concat(
+        state.boardMisses.filter(m => !(m.a === o.fact.a && m.b === o.fact.b)))
+    },
+    // Ask the fact just missed again, and deal the rest of the round from
+    // there. The dealer is built around the card on show and never opens on
+    // it, so the re-ask cannot be followed by another copy of itself.
+    REASK (state, o) {
+      state.num1 = o.card
+      state.buffer = ''
+      deal1 = getDealer(
+        weightedDeck(state.username, state.currentLevel.op, state.currentLevel.index),
+        o.card)
     },
     // Whoever is playing is who the app opens on next time. An empty name
     // is a user deleted out from under the app, and clears it.
