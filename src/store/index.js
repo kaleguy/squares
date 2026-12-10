@@ -86,6 +86,10 @@ export default new Vuex.Store({
     // Which practice box each fact is in, keyed as the fact weights are.
     // Anything not in here has never been graded, which counts as red.
     practiceBoxes: {},
+    // The level just won, held until the menu behind it has shown the
+    // crown landing. One tile on that screen is new and the rest are as
+    // they were, and nothing else would say which.
+    justWon: null,
     // The fact just missed, held while the card about it is up. It is a
     // snapshot rather than a look at the round, because the round starts
     // over behind it: by the time the card is read the deck has moved on.
@@ -195,6 +199,10 @@ export default new Vuex.Store({
     // Every fact's box, as it was read back for whoever is playing.
     SETBOXES (state, o) {
       state.practiceBoxes = o.boxes || {}
+    },
+    // Set as a level is passed, read and cleared by the menu it returns to.
+    SETJUSTWON (state, o) {
+      state.justWon = o ? o.key : null
     },
     SETMISSED (state, o) {
       state.missed = o ? o.missed : null

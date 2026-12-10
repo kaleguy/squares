@@ -137,6 +137,7 @@
           }
           if (+count === ROUND_TARGET) {
             this.$store.commit('SETPASS', {key: levelKey})
+            this.$store.commit('SETJUSTWON', {key: levelKey})
             this.recordPass(levelKey)
             analytics.capture('level passed', {
               operator: this.op,

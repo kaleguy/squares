@@ -315,6 +315,7 @@ const vm = {
         saveGridRecords(name, all)
       }
       this.passed = true
+      this.$store.commit('SETJUSTWON', { key: this.op + 'all' })
       analytics.capture('board filled', {
         operator: this.op,
         seconds: this.elapsed,

@@ -1,8 +1,10 @@
 <template>
   <div class="bestbar" role="img" :aria-label="label">
     <div class="bestbar-fill" :style="{ width: width + 'px' }"></div>
-    <crown v-if="best" class="bestbar-crown" :width="crownWidth"
-           hole="var(--paper)" :style="{ left: crownLeft + 'px' }"></crown>
+    <div v-if="best" class="bestbar-mark" :style="{ left: crownLeft + 'px' }">
+      <crown class="bestbar-crown" v-bind:class="{ bouncing: bouncing }"
+             :width="crownWidth" hole="var(--paper)"></crown>
+    </div>
   </div>
 </template>
 
@@ -31,7 +33,48 @@ const vm = {
   components: {
     crown: Crown
   },
+  data () {
+    return {
+      // Where the crown stood when this run began, whether this run has
+      // already got past it, and whether it is jumping about it now. The
+      // bar creeps along every answer once it is in front; the overtaking
+      // happens once, and once is what is worth marking.
+      mark: 0,
+      beaten: false,
+      bouncing: false
+    }
+  },
+  watch: {
+    count (now) {
+      // A round that starts again - a miss, or the clock running out -
+      // takes the mark as it now stands, so a second overtaking in the
+      // same sitting is marked too.
+      if (now === 0) {
+        this.mark = this.stored
+        this.beaten = false
+        return
+      }
+      if (this.beaten || !this.mark || now <= this.mark) { return }
+      this.beaten = true
+      this.bouncing = true
+      // Long enough for the jump to finish; the class comes off so a
+      // later round can set it again.
+      window.setTimeout(() => { this.bouncing = false }, 560)
+    }
+  },
+  mounted () {
+    this.mark = this.stored
+    this.beaten = false
+  },
   computed: {
+    count () {
+      return this.$store.state.count
+    },
+    // The mark as it is written down, which is what a new run has to get
+    // past; `best` is that or the run on now, whichever is further.
+    stored () {
+      return this.$store.state.bestRuns[this.levelKey] || 0
+    },
     crownWidth () {
       return CROWN
     },
@@ -42,8 +85,7 @@ const vm = {
     // The run on now is the best there has been the moment it passes the
     // one that was: the bar is live, not a record of earlier sittings.
     best () {
-      const kept = this.$store.state.bestRuns[this.levelKey] || 0
-      return Math.min(ROUND_TARGET, Math.max(kept, this.$store.state.count))
+      return Math.min(ROUND_TARGET, Math.max(this.stored, this.count))
     },
     width () {
       return Math.round(BAR * this.best / ROUND_TARGET)
@@ -75,11 +117,30 @@ export default vm
   width: 0
   background: var(--best)
   transition: width 0.18s ease-out
-.bestbar-crown
+// The crown is held in this, and jumps inside it: the centring is a
+// transform too, and one transform cannot do both jobs.
+.bestbar-mark
   position: absolute
-  // Centred on the bar, which it stands a little taller than.
   top: 50%
   transform: translateY(-50%)
-  color: var(--best)
   transition: left 0.18s ease-out
+.bestbar-crown
+  color: var(--best)
+// Up, and down again, the moment the run goes past where the crown was
+// sitting: the whole point of the bar, and otherwise the one thing on the
+// screen that does not happen.
+.bestbar-crown.bouncing
+  animation: crown-jump 0.52s ease-out
+@keyframes crown-jump
+  0%
+    transform: translateY(0) scale(1)
+  34%
+    transform: translateY(-7px) scale(1.5)
+  70%
+    transform: translateY(0) scale(0.96)
+  100%
+    transform: translateY(0) scale(1)
+@media (prefers-reduced-motion: reduce)
+  .bestbar-crown.bouncing
+    animation: none
 </style>

@@ -30,7 +30,11 @@ so a record exported from a browser drops straight into the phone.
   sitting. One is left out, since adding, taking away, multiplying or dividing
   by one is already in the number itself. A tile that has been won wears a
   crown in its corner with the number of times it has been passed, kept under
-  `<Name>_passes` by `lib/passes.js`. That is a tally and not a best, and it
+  `<Name>_passes` by `lib/passes.js`. The crown on a level just passed lands
+  on its tile as the menu comes back, a beat after the screen arrives: the
+  card that said so is gone by the time anyone is looking here, and that
+  tile is the one thing on the screen that is not as it was. The store holds
+  which one under `justWon`, and the menu reads it once and clears it. That is a tally and not a best, and it
   is kept apart from the scores for the reason it has to be: a miss used to
   take the level back and delete its record, and a count read off those
   records would have gone with them. A miss costs the run and nothing else
@@ -49,6 +53,8 @@ so a record exported from a browser drops straight into the phone.
   digit had nothing at all to show for itself. It is a high-water mark, so a
   miss leaves it standing, and a level already passed is filled in at
   twenty-seven from the pass tally the first time it is read.
+  Each square pops as it fills, and the crown jumps once, the moment a run
+  passes where it was sitting; both are off under `prefers-reduced-motion`.
   A wrong answer stops the round and puts up a card with the fact written
   twice - once as it was answered, struck through, and once as it is, on the
   same columns so the only thing that moves is the answer. The two ways on

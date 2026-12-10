@@ -21,6 +21,7 @@
                 :aria-label="name + ' ' + level.charAt(0) + said(passes(level))"
           ><span class="level-digit">{{level.charAt(0)}}</span
           ><crown v-if="passes(level)" class="level-crown"
+                  v-bind:class="{ landing: won === operator + level }"
                   :count="passes(level)"
                   :hole="passed(level) ? 'var(--answer)' : 'var(--tile)'"></crown
         ></button>
@@ -28,7 +29,9 @@
                 @click="table"
                 :aria-label="'The whole table' + said(tableCount)"
           ><span class="level-digit">all</span
-          ><crown v-if="tableCount" class="level-crown" :count="tableCount"
+          ><crown v-if="tableCount" class="level-crown"
+                  v-bind:class="{ landing: won === operator + 'all' }"
+                  :count="tableCount"
                   :hole="tableCount ? 'var(--answer)' : 'var(--tile)'"></crown
         ></button>
       </div>
@@ -73,7 +76,11 @@ const vm = {
   data () {
     // Read back once a second, since the clock it comes from runs whether
     // this screen is looking or not.
-    return { total: 0, ticker: null }
+    // `won` is the tile this screen was returned to with: the level just
+    // passed, whose crown is a number higher than it was, or new
+    // altogether. It is read once, here, and the store's copy cleared with
+    // it, so coming back to the menu later is a quiet screen again.
+    return { total: 0, ticker: null, won: null }
   },
   methods: {
     menu () {
@@ -134,6 +141,8 @@ const vm = {
     }
   },
   mounted () {
+    this.won = this.$store.state.justWon
+    if (this.won) { this.$store.commit('SETJUSTWON', null) }
     if (!this.username) {
       this.$router.replace('/')
       return
@@ -262,7 +271,26 @@ export default vm
     right: 2px
     bottom: 1px
     pointer-events: none
+  // The crown on the tile just won, landing as the menu comes back. It is
+  // the one thing on this screen that is not as it was a minute ago, and
+  // the card that said so is gone by the time the screen is looked at. The
+  // beat of delay is the screen settling first: a mark that lands while
+  // the page is still arriving is a mark nobody sees land.
+  .level-crown.landing
+    animation: crown-land 0.44s ease-out 0.14s backwards
   &:active
     transform: translateY(2px)
     box-shadow: 0 1px 0 var(--lip)
+@keyframes crown-land
+  0%
+    transform: scale(2.2) rotate(-14deg)
+    opacity: 0
+  55%
+    transform: scale(0.9) rotate(0deg)
+    opacity: 1
+  100%
+    transform: scale(1) rotate(0deg)
+@media (prefers-reduced-motion: reduce)
+  .level-crown.landing
+    animation: none
 </style>

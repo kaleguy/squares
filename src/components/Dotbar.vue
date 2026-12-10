@@ -2,7 +2,7 @@
   <div class="dotbar">
     <div class="dot-row" v-for="row, index in rows" :key="index">
       <div v-for="dot in row"
-           v-bind:class="[dot <= count ? 'ball' : '', 'dot']">
+           v-bind:class="[dot <= count ? 'ball' : '', dot === count ? 'pop' : '', 'dot']">
       </div>
     </div>
   </div>
@@ -69,4 +69,22 @@ $gap: 4px
 .ball
   background: var(--answer)
   border-color: var(--answer)
+// The square that just filled. A right answer is twenty-seven of a round's
+// twenty-seven events, and the only mark it left was a square quietly
+// turning green, which is a thing noticed afterwards rather than a thing
+// that happens. The jump is instant and only the settle is drawn, so the
+// square is already big by the time the eye arrives; the dip under one on
+// the way back is what keeps it from reading as a slow swell.
+.pop
+  animation: dot-pop 0.32s ease-out
+@keyframes dot-pop
+  0%
+    transform: scale(1.5)
+  62%
+    transform: scale(0.94)
+  100%
+    transform: scale(1)
+@media (prefers-reduced-motion: reduce)
+  .pop
+    animation: none
 </style>
