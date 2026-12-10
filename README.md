@@ -176,3 +176,12 @@ flat colour under hard-edged type, and that is what made them look soft. PNG
 through `pngquant` came out a quarter of the size as well.
 
 [Icons by Real Favicon Generator](https://realfavicongenerator.net)
+
+## Between screens
+
+One screen at a time, sliding the way the move went: in from the right going
+deeper into the app, in from the left coming back out, over 0.22s. `App.vue`
+holds the depth of each screen and compares the two on every route change;
+the screen leaving only fades, and is taken out of the flow while it does,
+so the two are never stacked one above the other. `prefers-reduced-motion`
+turns the lot off.

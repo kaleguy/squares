@@ -1,12 +1,51 @@
 <template>
   <div id="app">
-    <router-view></router-view>
+    <!-- One screen at a time, sliding the way the move went: in from the
+         right going deeper, in from the left coming back. The screen
+         leaving only fades, and goes out of the flow while it does, so it
+         cannot shove the one arriving about. -->
+    <transition :name="move">
+      <router-view></router-view>
+    </transition>
   </div>
 </template>
 
 <script>
+// How far in each screen is. Nothing reads the number itself; what is read
+// is whether one screen is further in than another, which is what says
+// which way a move between them slides.
+const DEPTH = {
+  '': 0,
+  main: 1,
+  help: 2,
+  scores: 2,
+  menu: 2,
+  choice: 3,
+  card: 4,
+  practice: 4,
+  gridcard: 4,
+  facts: 4,
+  cards: 5,
+  gridfacts: 5
+}
+
+function depth (route) {
+  const first = String(route.path || '').split('/')[1] || ''
+  return DEPTH[first] == null ? 1 : DEPTH[first]
+}
+
 export default {
-  name: 'app'
+  name: 'app',
+  data () {
+    return { move: 'deeper' }
+  },
+  watch: {
+    // Set before the new screen renders, so the first frame of the slide
+    // is already pointing the right way.
+    $route (to, from) {
+      this.move = depth(to) >= depth(from) ? 'deeper' : 'back'
+    }
+  }
 }
 </script>
 
@@ -27,6 +66,31 @@ export default {
   --track: #2C463A
   --level: #C98FC4
   --level-text: #12211B
+// The screen on its way out is taken out of the flow, so the two are not
+// stacked one above the other for the fifth of a second they overlap.
+#app
+  position: relative
+.deeper-enter-active, .back-enter-active
+  transition: transform 0.22s ease-out, opacity 0.22s ease-out
+.deeper-leave-active, .back-leave-active
+  transition: opacity 0.18s ease-out
+  position: absolute
+  top: 0
+  left: 0
+  right: 0
+.deeper-enter
+  transform: translateX(30px)
+  opacity: 0
+.back-enter
+  transform: translateX(-30px)
+  opacity: 0
+.deeper-leave-to, .back-leave-to
+  opacity: 0
+// A drill is a poor place to be made to wait for anything, and anybody who
+// has asked for less movement has asked for none of this.
+@media (prefers-reduced-motion: reduce)
+  .deeper-enter-active, .back-enter-active, .deeper-leave-active, .back-leave-active
+    transition: none
 HTML
   height: 100%
 *
