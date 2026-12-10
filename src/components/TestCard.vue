@@ -4,7 +4,10 @@
       <div class="square-holder">
         <div class="clock-holder">
           <dots></dots>
-          <timebar></timebar>
+          <div class="bars">
+            <bestbar></bestbar>
+            <timebar></timebar>
+          </div>
         </div>
       </div>
 
@@ -42,6 +45,7 @@
 import DotBar from './Dotbar'
 import NumPad from './NumPad'
 import TimeBar from './TImeBar'
+import BestBar from './BestBar'
 import TickCounter from './TickCounter'
 import LeftArrow from './LeftArrow'
 import ScoreTip from './ScoreTip'
@@ -54,6 +58,7 @@ const vm = {
     numpad: NumPad,
     dots: DotBar,
     timebar: TimeBar,
+    bestbar: BestBar,
     tickcounter: TickCounter,
     leftarrow: LeftArrow,
     scoretip: ScoreTip,
@@ -205,7 +210,11 @@ export default vm
   // the problem sat wherever the one on show happened to end. One slot of a
   // fixed height holds either, and it carries the gap down to the problem too,
   // which is why the row below adds none.
-  height: 152px
+  //
+  // The dots went from three rows to two, which gave up about sixty of it;
+  // the two bars took twenty of that back by growing from eighteen to
+  // twenty-eight, and the rest went to the keys.
+  height: 130px
 .clock-holder
   width: 340px
   height: 100%
@@ -219,8 +228,15 @@ export default vm
   > div:first-child
     margin-top: auto
   > div:last-child
-    margin-top: 14px
-    margin-bottom: 14px
-    .timebar
-      margin-bottom: 0
+    margin-top: 10px
+    margin-bottom: 10px
+// The clock, and the best run above it. Eight apart: close enough to read
+// as one mark in two layers, far enough that the crown riding the top one
+// is not sitting on the clock.
+.bars
+  display: flex
+  flex-direction: column
+  gap: 8px
+  .timebar
+    margin-bottom: 0
 </style>

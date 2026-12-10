@@ -4,6 +4,7 @@
       <div class="note-title">Scores</div>
       <div class="note-body">A round counts down from {{seconds}} seconds. Finish it and whatever is left on the clock is the score, so a faster round is worth more.</div>
       <div class="note-body tip-gap">The top box is the clock. The two under it are your last two scores here.</div>
+      <div class="note-body tip-gap">The bright bar above the clock is how far the best run here ever got, and the crown is where it stopped. A mistake does not take it back.</div>
       <button type="button" class="settings-done tip-done" @click="$emit('close')">Got it</button>
     </div>
   </div>

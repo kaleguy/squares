@@ -71,6 +71,7 @@
 import * as analytics from '../lib/analytics'
 import { titleCase, levelsKey, users, deleteUser } from '../lib/name'
 import { loadPassCounts } from '../lib/passes'
+import { loadBestRuns } from '../lib/runs'
 import { boxes } from '../lib/practice'
 
 // Five is as many as one device has ever needed, and a list that cannot grow
@@ -102,7 +103,11 @@ const vm = {
   },
   methods: {
     getRecords (key, name) {
-      this.$store.commit('SETPASSCOUNTS', { counts: loadPassCounts(name) })
+      const counts = loadPassCounts(name)
+      this.$store.commit('SETPASSCOUNTS', { counts: counts })
+      // A level that has been passed was a run of the whole 27, so the
+      // tally is what the bests are filled in from where they are missing.
+      this.$store.commit('SETBESTRUNS', { runs: loadBestRuns(name, counts) })
       this.$store.commit('SETBOXES', { boxes: boxes(name) })
       const records = JSON.parse(localStorage.getItem(key))
       if (!records) { return }

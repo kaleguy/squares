@@ -79,6 +79,10 @@ export default new Vuex.Store({
     // a level is a thing that happened, and missing it later does not
     // unhappen it. The crowns on the level menu count these.
     passCounts: {},
+    // How far the best run at each level ever got, keyed the same way
+    // again. Like passCounts it survives a miss: it is a high-water mark,
+    // and the tide going out does not lower it.
+    bestRuns: {},
     // Which practice box each fact is in, keyed as the fact weights are.
     // Anything not in here has never been graded, which counts as red.
     practiceBoxes: {},
@@ -179,6 +183,14 @@ export default new Vuex.Store({
     // One level's tally, after a pass has been written to storage.
     SETPASSCOUNT (state, o) {
       Vue.set(state.passCounts, o.key, o.count)
+    },
+    // Every level's best run, as it was read back for whoever is playing.
+    SETBESTRUNS (state, o) {
+      state.bestRuns = o.runs || {}
+    },
+    // One level's best run, after a longer one has been written to storage.
+    SETBESTRUN (state, o) {
+      Vue.set(state.bestRuns, o.key, o.count)
     },
     // Every fact's box, as it was read back for whoever is playing.
     SETBOXES (state, o) {

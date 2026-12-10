@@ -18,6 +18,7 @@
   import PassCard from './PassCard'
   import { levelsKey } from '../lib/name'
   import { countPass } from '../lib/passes'
+  import { noteRun } from '../lib/runs'
   import { ROUND_TARGET, ROUND_SECONDS } from '../lib/round'
   import { noteFact } from '../lib/facts'
 
@@ -127,8 +128,14 @@
           this.$store.commit('INCCOUNT')
           this.$store.commit('RESET')
           const count = this.$store.state.count
+          const levelKey = this.op + level.index
+          // The high-water mark, if this run has just passed it. Written
+          // as it happens: a run has no end to write it at, it just stops.
+          if (count > (this.$store.state.bestRuns[levelKey] || 0)) {
+            this.$store.commit('SETBESTRUN',
+              { key: levelKey, count: noteRun(this.username, levelKey, count) })
+          }
           if (+count === ROUND_TARGET) {
-            const levelKey = this.op + level.index
             this.$store.commit('SETPASS', {key: levelKey})
             this.recordPass(levelKey)
             analytics.capture('level passed', {

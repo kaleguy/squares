@@ -56,6 +56,9 @@ const SEED = {
   [NAME + '_time']: JSON.stringify({ '+': 4120, '-': 1890, X: 2655, '/': 410 }),
   [NAME + '_passes']: JSON.stringify({ '+2': 4, '+3d': 2, '+4d': 1, '+5d': 3,
                                       X2: 6, X3d: 3, X4d: 2, X5d: 4, X6d: 2 }),
+  // A level reached but never finished: the bright bar on the round is a
+  // high-water mark, and one standing short of the end is what it is for.
+  [NAME + '_runs']: JSON.stringify({ X7d: 19 }),
   [NAME + '_boxes']: JSON.stringify({ 'X6:2': 'green', 'X6:3': 'green',
                                       'X6:5': 'orange', 'X6:9': 'orange',
                                       'X6:7': 'red' }),
@@ -107,6 +110,31 @@ async function shoot(page, shot) {
   await page.setViewport({ width: WIDTH, height: 1400, deviceScaleFactor: 2 });
   await page.goto(BASE + '/' + shot.url, { waitUntil: 'networkidle2' });
   await new Promise(r => setTimeout(r, 900));
+  // The clock first, because it is what would undo everything after it: the
+  // bar runs off the real clock and writes the width and the tick count
+  // every second, so a round posed before it was stopped was reset under
+  // the shutter. Stopping every timer on the page is the whole of it;
+  // nothing here needs to keep running.
+  //
+  // `.timebar` is the track inside the component, and Vue hangs __vue__ on
+  // the component's root element, which is the div around it: the old look-up
+  // found nothing and set nothing, which is why the clock came out empty in
+  // every shot it was posed for.
+  if (shot.bar !== undefined) {
+    await page.evaluate(fraction => {
+      const top = setInterval(() => {}, 1 << 30);
+      for (let i = 1; i <= top; i++) { clearInterval(i); }
+      let vm = null;
+      const walk = node => {
+        if (!node) { return; }
+        if (node.$options.name === 'timebar') { vm = vm || node; }
+        (node.$children || []).forEach(walk);
+      };
+      walk(document.querySelector('#app').__vue__);
+      if (vm) { vm.width = Math.round(285 * fraction); }
+    }, shot.bar);
+    await new Promise(r => setTimeout(r, 400));
+  }
   if (shot.pose) {
     await page.evaluate(pose => {
       const state = document.querySelector('#app').__vue__.$store.state;
@@ -150,19 +178,6 @@ async function shoot(page, shot) {
       vm.elapsed = board.elapsed;
       return keys.length;
     }, shot.board);
-    await new Promise(r => setTimeout(r, 400));
-  }
-  if (shot.bar !== undefined) {
-    // The bar runs off the real clock and writes its own width every second,
-    // so a posed round would have it reset under the shutter. Stop every
-    // timer on the page first; nothing here needs to keep running.
-    await page.evaluate(fraction => {
-      const top = setInterval(() => {}, 1 << 30);
-      for (let i = 1; i <= top; i++) { clearInterval(i); }
-      const bar = document.querySelector('.timebar');
-      const vm = bar && bar.__vue__;
-      if (vm) { vm.width = Math.round(285 * fraction); }
-    }, shot.bar);
     await new Promise(r => setTimeout(r, 400));
   }
   // Shrink the window onto the content, so the corner clock comes to rest

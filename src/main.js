@@ -5,6 +5,7 @@ import { start as startAnalytics, screenFor } from './lib/analytics'
 import { operatorOf, visit, watchVisibility } from './lib/study'
 import { lastUser, levelsKey, titleCase, users } from './lib/name'
 import { loadPassCounts } from './lib/passes'
+import { loadBestRuns } from './lib/runs'
 import { boxes } from './lib/practice'
 import Vue from 'vue'
 import Vuex from 'vuex'
@@ -34,7 +35,9 @@ if (resumed && users().indexOf(resumed) > -1) {
   Object.keys(records).forEach(function (key) {
     store.commit('SETPASS', { key: key })
   })
-  store.commit('SETPASSCOUNTS', { counts: loadPassCounts(resumed) })
+  const counts = loadPassCounts(resumed)
+  store.commit('SETPASSCOUNTS', { counts: counts })
+  store.commit('SETBESTRUNS', { runs: loadBestRuns(resumed, counts) })
   store.commit('SETBOXES', { boxes: boxes(resumed) })
   if (window.location.hash === '' || window.location.hash === '#/') {
     router.replace('/main/')

@@ -39,9 +39,10 @@ export function users () {
   }).sort()
 }
 
-// A name and everything kept under it: the scores, the pass tally, the fact
-// weights, the Grid bests and the Grid misses, under the title-cased key and
-// under whatever casing the name was first typed in.
+// A name and everything kept under it: the scores, the pass tally, the best
+// runs, the practice boxes, the fact weights, the Grid bests and the Grid
+// misses, under the title-cased key and under whatever casing the name was
+// first typed in.
 export function deleteUser (name) {
   const titled = titleCase(name)
   const list = JSON.parse(localStorage.getItem('nameList')) || {}
@@ -57,7 +58,8 @@ export function deleteUser (name) {
   // A name deleted out from under the app clears the name it opens on.
   if (titleCase(lastUser()) === titled) { setLastUser('') }
   Object.keys(bases).forEach(function (base) {
-    ;['_levels', '_facts', '_grid', '_gridmiss', '_time', '_passes'].forEach(function (suffix) {
+    ;['_levels', '_facts', '_grid', '_gridmiss', '_time', '_passes', '_boxes',
+      '_runs'].forEach(function (suffix) {
       localStorage.removeItem(base + suffix)
     })
   })

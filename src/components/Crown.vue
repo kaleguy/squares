@@ -26,8 +26,8 @@
     <path :d="outline" fill="none" :stroke="hole" :stroke-width="gap"
           stroke-linejoin="round"></path>
     <path :d="outline" fill="currentColor"></path>
-    <text :x="12" :y="numberY" :fill="hole" :font-size="fontSize"
-          font-weight="700" text-anchor="middle"
+    <text v-if="count != null" :x="12" :y="numberY" :fill="hole"
+          :font-size="fontSize" font-weight="700" text-anchor="middle"
           dominant-baseline="central">{{count}}</text>
   </svg>
 </template>
@@ -96,7 +96,9 @@ const vm = {
     // What the tile is filled with: it colours the count cut out of the
     // crown and the gap held around the mark.
     hole: { type: String, default: 'var(--tile)' },
-    count: { type: Number, default: 0 },
+    // What is written in the crown's body. Left out, nothing is: the mark
+    // at the end of the best-run bar is a crown and no more than that.
+    count: { type: Number, default: null },
     // How wide the whole mark is drawn, in pixels, the gap around it
     // included: the crown itself comes out about six narrower. Big enough
     // to write two digits in, small enough that the tile's own digit still

@@ -41,7 +41,14 @@ so a record exported from a browser drops straight into the phone.
   a screen belongs to; every screen of a table counts, the menu included, and
   a hidden tab counts for nothing.
 - **A round** is twenty-seven answers, no mistakes, in seventy seconds. The
-  squares along the top count the answers and the bar under them is the clock.
+  squares along the top count the answers and the lower of the two bars under
+  them is the clock. The bright one above it, with a crown at its end, is how
+  far the best run at that level ever got, kept under `<Name>_runs` by
+  `lib/runs.js` and drawn by `BestBar.vue`: a level scores nothing until all
+  twenty-seven land, so a round that got to twenty-four and then dropped a
+  digit had nothing at all to show for itself. It is a high-water mark, so a
+  miss leaves it standing, and a level already passed is filled in at
+  twenty-seven from the pass tally the first time it is read.
   A wrong answer stops the round and puts up a card with the fact written
   twice - once as it was answered, struck through, and once as it is, on the
   same columns so the only thing that moves is the answer. The two ways on

@@ -9,7 +9,7 @@
 <script>
 import { ROUND_SECONDS } from '../lib/round'
 
-const BAR = 285
+const BAR = 290
 
 // The round's clock. Mounting it starts the round; leaving stops it.
 //
@@ -75,10 +75,11 @@ export default vm
 
 <style lang="sass">
 .timebar
-  width: 285px
-  // Taller than the hairline it was. It is the only thing on the card that
+  width: 290px
+  // Taller than the hairline it was, and taller again now the dots have
+  // gone from three rows to two: it is the only thing on the card that
   // moves of its own accord, and a round is read off it.
-  height: 18px
+  height: 28px
   margin: 0 auto 10px
   background: var(--track)
 .timebar-fill

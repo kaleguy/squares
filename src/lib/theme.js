@@ -8,6 +8,11 @@ const LIGHT = {
   answer: '#1C7A45',
   miss: '#C4362C',
   markOn: '#1C7A45',
+  // The best run's bar, above the clock. A brighter green than the clock's
+  // own, because the two bars sit one on the other and have to be told
+  // apart at a glance; it is the same green on every theme, light or dark,
+  // since it is a mark on a track rather than anything to read words off.
+  best: '#2ECC57',
   grid: 'rgba(26, 39, 68, 0.055)',
   muted: '#8B97AD',
   track: '#B7C3D6'
@@ -110,6 +115,7 @@ export function applyTheme (id) {
     '--answer': theme.answer,
     '--miss': theme.miss,
     '--mark-on': theme.markOn,
+    '--best': theme.best,
     '--grid': theme.grid,
     '--muted': theme.muted,
     '--track': theme.track,

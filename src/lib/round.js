@@ -8,5 +8,6 @@
 
 export const ROUND_SECONDS = 70
 
-// Right answers needed to pass: all three rows of the dot bar.
+// Right answers needed to pass: every square of the dot bar, which is
+// nine facts three times each.
 export const ROUND_TARGET = 27
