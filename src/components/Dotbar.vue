@@ -16,10 +16,11 @@ import { ROUND_TARGET } from '../lib/round'
 // watched filling. Half as tall gives the height to the two bars under
 // them, which are the things actually read while answering.
 //
-// Twenty-seven is nine facts three times each, so it does not halve: the
-// top row takes fourteen and the second the thirteen that are left. The
-// row that comes up one short is the lower one, which is also the one that
-// is still filling, so the short end is where the eye already is.
+// Fourteen and fourteen. The round was twenty-seven - three turns at each
+// of the level's nine cards - which halves into thirteen and a half, and a
+// row that stops one short reads as a square missing rather than as a
+// round three nines long. The round gives way to the bar here and asks for
+// twenty-eight.
 const TOP_ROW = 14
 
 const vm = {
@@ -69,8 +70,8 @@ $gap: 4px
 .ball
   background: var(--answer)
   border-color: var(--answer)
-// The square that just filled. A right answer is twenty-seven of a round's
-// twenty-seven events, and the only mark it left was a square quietly
+// The square that just filled. A right answer is twenty-eight of a round's
+// twenty-eight events, and the only mark it left was a square quietly
 // turning green, which is a thing noticed afterwards rather than a thing
 // that happens. The jump is instant and only the settle is drawn, so the
 // square is already big by the time the eye arrives; the dip under one on

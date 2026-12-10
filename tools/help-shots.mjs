@@ -15,7 +15,7 @@
 // headless window has no height to be shorter than the screen, so each shot
 // here is one pass, lossless, at twice the size it is shown at.
 //
-// The states are posed rather than played. Answering twenty-seven problems
+// The states are posed rather than played. Answering twenty-eight problems
 // through the keypad would be slower, would need the answers worked out, and
 // would still land on whatever the dealer felt like showing; setting the
 // store and the board directly puts the same pixels on the screen every run.
@@ -73,7 +73,7 @@ const SHOTS = [
   { file: 'levels', url: '#/menu/X' },
   { file: 'drill', url: '#/card/X/7d',
     // Part way through a round, with the clock run down a little. Posed
-    // through the store rather than by answering twenty-seven problems: the
+    // through the store rather than by answering twenty-eight problems: the
     // screen is the same either way and this one cannot mistype.
     pose: { count: 13, ticks: 16 }, bar: 0.23 },
   // The board keeps its own record of what has been answered, so it is posed

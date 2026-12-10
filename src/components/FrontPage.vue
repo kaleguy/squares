@@ -105,7 +105,7 @@ const vm = {
     getRecords (key, name) {
       const counts = loadPassCounts(name)
       this.$store.commit('SETPASSCOUNTS', { counts: counts })
-      // A level that has been passed was a run of the whole 27, so the
+      // A level that has been passed was a run of the whole bar, so the
       // tally is what the bests are filled in from where they are missing.
       this.$store.commit('SETBESTRUNS', { runs: loadBestRuns(name, counts) })
       this.$store.commit('SETBOXES', { boxes: boxes(name) })

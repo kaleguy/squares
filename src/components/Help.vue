@@ -36,9 +36,9 @@
 
       <section>
         <h2>A Round</h2>
-        <p>Twenty-seven answers, no mistakes, in seventy seconds. Each right answer fills a square along the top, and the lower of the two bars under the squares is the clock running down.</p>
+        <p>Twenty-eight answers, no mistakes, in seventy seconds. Each right answer fills a square along the top, and the lower of the two bars under the squares is the clock running down.</p>
         <p>A wrong answer stops the round and says what the fact is: the answer you gave, struck through, and under it the same sum with the right answer. From there, practise the level or start the round over &mdash; the squares and the clock go back to the top, and the round asks that same fact first. That fact comes round more often afterwards, until it sticks.</p>
-        <p>The bright bar above the clock, with the crown at the end of it, is how far the best run at this level ever got. It is the one thing a mistake does not take back: the squares empty and the clock winds down to nothing, and the crown stays where it is until a longer run moves it. Twenty-seven in a row fills it.</p>
+        <p>The bright bar above the clock, with the crown at the end of it, is how far the best run at this level ever got. It is the one thing a mistake does not take back: the squares empty and the clock winds down to nothing, and the crown stays where it is until a longer run moves it. Twenty-eight in a row fills it.</p>
         <p>The boxes beside the problem are the clock and your last two scores at this level. Touch them and the app says what a score is: whatever is left of the clock when the round is finished, so a faster round is worth more. The arrow goes back.</p>
         <shot file="static/help/drill.png" caption="Answering a problem."></shot>
       </section>

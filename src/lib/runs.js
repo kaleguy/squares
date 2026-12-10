@@ -1,7 +1,7 @@
 // How far the best run at each level ever got: the most right answers in a
 // row, counted from the top of a round.
 //
-// A level is 27 right answers against the clock, and until the last one
+// A level is 28 right answers against the clock, and until the last one
 // lands there is nothing to show for it: the score is a pass or nothing, so
 // a round that got to 24 and then dropped a digit is recorded as the same
 // as a round that got to none. This is the other half of that. It is a
@@ -32,7 +32,7 @@ export function saveBestRuns (name, runs) {
 // The bests, with anything they have never seen counted from the passes.
 //
 // The bar is newer than the record it draws, and a level that has been
-// passed was a run of all 27 by definition. Filling those in is the
+// passed was a run of the whole bar by definition. Filling those in is the
 // difference between a player opening a level they have known for months
 // and finding the bar empty, and finding it where they left it. Only keys
 // the bests have never held are filled, so a mark can never be written down

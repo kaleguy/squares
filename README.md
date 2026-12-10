@@ -44,15 +44,17 @@ so a record exported from a browser drops straight into the phone.
   keeps it, wound on from the router, where the app already knows which table
   a screen belongs to; every screen of a table counts, the menu included, and
   a hidden tab counts for nothing.
-- **A round** is twenty-seven answers, no mistakes, in seventy seconds. The
+- **A round** is twenty-eight answers, no mistakes, in seventy seconds - two
+  rows of fourteen squares, which is three turns at each of the level's nine
+  cards and one more to even the rows up. The
   squares along the top count the answers and the lower of the two bars under
   them is the clock. The bright one above it, with a crown at its end, is how
   far the best run at that level ever got, kept under `<Name>_runs` by
   `lib/runs.js` and drawn by `BestBar.vue`: a level scores nothing until all
-  twenty-seven land, so a round that got to twenty-four and then dropped a
+  twenty-eight land, so a round that got to twenty-four and then dropped a
   digit had nothing at all to show for itself. It is a high-water mark, so a
   miss leaves it standing, and a level already passed is filled in at
-  twenty-seven from the pass tally the first time it is read.
+  full from the pass tally the first time it is read.
   Each square pops as it fills, and the crown jumps once, the moment a run
   passes where it was sitting; both are off under `prefers-reduced-motion`.
   A wrong answer stops the round and puts up a card with the fact written

@@ -20,13 +20,13 @@ const BAR = 290
 // as a run of one square. It stands a little taller than the bar it rides.
 const CROWN = 40
 
-// How far the best run at this level ever got, drawn over the same 27
+// How far the best run at this level ever got, drawn over the same 28
 // squares the dots above count out.
 //
 // It is the one mark here that a bad round cannot touch. The clock under it
 // winds back to nothing at a wrong answer and the dots empty with it; this
 // stays where it was, and the next run has to get past it to move it. A
-// level needs all 27 in one go to count for anything else in the app, which
+// level needs all 28 in one go to count for anything else in the app, which
 // leaves nothing at all to show for the rounds that got to 24.
 const vm = {
   name: 'bestbar',
